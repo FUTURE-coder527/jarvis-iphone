@@ -1,0 +1,139 @@
+
+
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>JARVIS AI</title>
+
+<style>
+
+body{background:#03111f;color:#55e5ff;font-family:monospace;text-align:center;padding:20px}
+
+h1{letter-spacing:5px}
+
+.core{width:150px;height:150px;border:3px solid #55e5ff;border-radius:50%;margin:40px auto;display:grid;place-items:center;font-size:55px;box-shadow:0 0 30px #00cfff;animation:pulse 2s infinite}
+
+@keyframes pulse{50%{box-shadow:0 0 55px #00cfff}}
+
+.panel{border:1px solid #2585a5;border-radius:12px;padding:18px;margin:15px auto;max-width:450px;background:#071d30}
+
+input{width:90%;padding:13px;background:#00101d;color:white;border:1px solid #55e5ff;border-radius:8px}
+
+button{padding:13px;margin:8px;background:#07324a;color:#55e5ff;border:1px solid #55e5ff;border-radius:8px}
+
+#reply{padding:15px;min-height:35px}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>J.A.R.V.I.S.</h1>
+
+<p>STARK INDUSTRIES</p>
+
+<div class="core">✧</div>
+
+<h3 id="status">SYSTEM ONLINE</h3>
+
+<div class="panel">
+
+<h3>COMMAND CENTER</h3>
+
+<input id="cmd" placeholder="Speak or type a command">
+
+<button onclick="run()">SEND</button>
+
+<button onclick="listen()">🎙 SPEAK</button>
+
+<div id="reply">Good day, sir. How may I assist?</div>
+
+</div>
+
+<div class="panel">
+
+<h3>SYSTEM DIAGNOSTICS</h3>
+
+<p>POWER: 100%</p>
+
+<p>SECURITY: ACTIVE</p>
+
+<p>AI CORE: READY</p>
+
+<p id="clock"></p>
+
+</div>
+
+<script>
+
+function say(t){
+
+document.getElementById('reply').innerText='JARVIS: '+t;
+
+if('speechSynthesis' in window){
+
+speechSynthesis.cancel();
+
+let u=new SpeechSynthesisUtterance(t);
+
+u.pitch=.8;u.rate=.95;speechSynthesis.speak(u);
+
+}}
+
+function run(){
+
+let c=document.getElementById('cmd').value.toLowerCase();
+
+if(c.includes('hello'))say('Hello sir. All systems are ready.');
+
+else if(c.includes('time'))say('The time is '+new Date().toLocaleTimeString());
+
+else if(c.includes('date'))say('Today is '+new Date().toDateString());
+
+else if(c.includes('status'))say('All interface systems are operational.');
+
+else if(c.includes('calculate')){
+
+let m=c.match(/calculate\s+(-?\d+)\s*([+\-*\/])\s*(-?\d+)/);
+
+if(m){let a=+m[1],b=+m[3],o=m[2];say('The answer is '+(o==='+'?a+b:o==='-'?a-b:o==='*'?a*b:a/b));}
+
+else say('Please enter a calculation like calculate 5 plus 3.');
+
+}
+
+else say('I am ready to help, sir. Try hello, time, date or status.');
+
+}
+
+function listen(){
+
+let R=window.SpeechRecognition||window.webkitSpeechRecognition;
+
+if(!R){say('Voice input is not supported here. Please type your command.');return;}
+
+let r=new R();r.lang='en-US';
+
+r.onresult=e=>{document.getElementById('cmd').value=e.results[0][0].transcript;run();};
+
+r.onerror=()=>say('I could not hear you. Please try again.');
+
+r.start();
+
+}
+
+function tick(){document.getElementById('clock').innerText=new Date().toLocaleString();}
+
+tick();setInterval(tick,1000);
+
+</script>
+
+</body>
+
+</html>
